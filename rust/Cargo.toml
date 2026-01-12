@@ -1,0 +1,11 @@
+[package]
+name = "vanity-wallet-rs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bs58 = "0.5"
+clap = { version = "4.5.0", features = ["derive"] }
+ed25519-dalek = { version = "1", features = ["rand"] }
+rand = "0.7"
+serde_json = "1"
