@@ -109,3 +109,5 @@ solana-keygen pubkey ./keys/momo.json
 
 Each extra character increases search time by ~58x on average. Four characters
 usually take minutes on a multi-core machine; five can take hours.
+
+Built by Dequavious
