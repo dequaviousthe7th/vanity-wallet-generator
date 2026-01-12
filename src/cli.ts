@@ -1,15 +1,18 @@
 #!/usr/bin/env node
 import { Command, InvalidArgumentError } from "commander";
+import bs58 from "bs58";
 import fs from "fs";
 import os from "os";
 import path from "path";
 import { Worker } from "worker_threads";
-import { normalizePrefix, validatePrefix } from "./generator";
+import { normalizePattern, validatePrefix, validateSuffix } from "./generator";
 import { WorkerConfig, WorkerMessage } from "./types";
 
 type CliOptions = {
-  prefix: string;
+  prefix?: string;
+  suffix?: string;
   out?: string;
+  outBase58?: string;
   threads: number;
   caseInsensitive?: boolean;
   maxAttempts?: number;
@@ -60,12 +63,60 @@ function writeJsonAtomic(
   fs.renameSync(tmpPath, filePath);
 }
 
+function writeTextAtomic(
+  filePath: string,
+  content: string,
+  mode?: number,
+): void {
+  ensureDirectory(filePath);
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, `${content}\n`, mode ? { mode } : undefined);
+  fs.renameSync(tmpPath, filePath);
+}
+
+function resolveOutputName(prefix?: string, suffix?: string): string {
+  if (prefix && suffix) {
+    return `${prefix}_${suffix}`;
+  }
+  if (prefix) {
+    return prefix;
+  }
+  if (suffix) {
+    return `suffix-${suffix}`;
+  }
+  return "vanity";
+}
+
+function resolveBase58Path(outPath: string, outBase58?: string): string {
+  if (outBase58) {
+    return outBase58;
+  }
+  const dir = path.dirname(outPath);
+  const base = path.basename(outPath, path.extname(outPath));
+  return path.join(dir, `${base}.base58`);
+}
+
+function formatSearchTarget(prefix?: string, suffix?: string): string {
+  if (prefix && suffix) {
+    return `prefix "${prefix}" and suffix "${suffix}"`;
+  }
+  if (prefix) {
+    return `prefix "${prefix}"`;
+  }
+  if (suffix) {
+    return `suffix "${suffix}"`;
+  }
+  return "target";
+}
+
 const program = new Command();
 program
   .name("vanity-wallet")
   .description("Generate a Solana vanity address")
-  .requiredOption("-p, --prefix <prefix>", "Base58 prefix to match")
+  .option("-p, --prefix <prefix>", "Base58 prefix to match")
+  .option("-s, --suffix <suffix>", "Base58 suffix to match")
   .option("-o, --out <path>", "Output keypair JSON path")
+  .option("--out-base58 <path>", "Output base58 private key path")
   .option(
     "-t, --threads <number>",
     "Number of worker threads",
@@ -84,10 +135,25 @@ function main(): void {
   const options = program.opts<CliOptions>();
 
   const caseSensitive = !options.caseInsensitive;
-  validatePrefix(options.prefix, caseSensitive);
-  const searchPrefix = normalizePrefix(options.prefix, caseSensitive);
+  if (!options.prefix && !options.suffix) {
+    throw new Error("Provide at least one of --prefix or --suffix.");
+  }
+  if (options.prefix) {
+    validatePrefix(options.prefix, caseSensitive);
+  }
+  if (options.suffix) {
+    validateSuffix(options.suffix, caseSensitive);
+  }
+  const searchPrefix = options.prefix
+    ? normalizePattern(options.prefix, caseSensitive)
+    : undefined;
+  const searchSuffix = options.suffix
+    ? normalizePattern(options.suffix, caseSensitive)
+    : undefined;
 
-  const outPath = options.out ?? path.join("keys", `${options.prefix}.json`);
+  const outputName = resolveOutputName(options.prefix, options.suffix);
+  const outPath = options.out ?? path.join("keys", `${outputName}.json`);
+  const base58Path = resolveBase58Path(outPath, options.outBase58);
   const threads = options.threads || 1;
   const maxAttempts = options.maxAttempts;
   const maxSeconds = options.maxSeconds;
@@ -175,6 +241,8 @@ function main(): void {
     stopAllWorkers();
 
     writeJsonAtomic(outPath, Array.from(secretKey), 0o600);
+    const base58Key = bs58.encode(secretKey);
+    writeTextAtomic(base58Path, base58Key, 0o600);
 
     const elapsedSeconds = (Date.now() - startedAt) / 1000;
     if (options.printAddressOnly) {
@@ -184,6 +252,7 @@ function main(): void {
 
     console.log(`Found address: ${address}`);
     console.log(`Wrote keypair to: ${outPath}`);
+    console.log(`Wrote base58 key to: ${base58Path}`);
     console.log(`Total attempts: ${formatNumber(totalAttempts)}`);
     console.log(`Elapsed: ${elapsedSeconds.toFixed(1)}s`);
   }
@@ -230,7 +299,10 @@ function main(): void {
 
   if (!silent) {
     console.log(
-      `Searching for prefix "${options.prefix}" with ${threads} thread(s)...`,
+      `Searching for ${formatSearchTarget(
+        options.prefix,
+        options.suffix,
+      )} with ${threads} thread(s)...`,
     );
   }
 
@@ -255,6 +327,7 @@ function main(): void {
   for (let index = 0; index < threads; index += 1) {
     const workerConfig: WorkerConfig = {
       prefix: searchPrefix,
+      suffix: searchSuffix,
       caseSensitive,
       reportEvery,
       stopBuffer,

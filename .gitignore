@@ -5,3 +5,5 @@ PPlan/
 checkpoint*.json
 *.checkpoint.json
 coverage/
+*.base58
+rust/target/
