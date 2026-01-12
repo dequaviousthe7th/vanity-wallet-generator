@@ -1,15 +1,27 @@
 # Vanity Solana Address Generator
 
-Generate Solana ed25519 keypairs whose base58-encoded public address starts with a prefix you choose.
-This is purely for branding and readability. It does not give any execution advantage.
+Generate Solana ed25519 keypairs whose base58 public address starts with a prefix, ends with a suffix,
+or both. This is for branding/recognizability only and provides no execution advantage.
 
 ## Safety notes
 
-- Treat the output keypair file like a private key. Anyone with it controls the wallet.
-- The tool never prints the secret key to stdout or stderr.
-- `keys/` and checkpoint files are gitignored by default.
+- Treat generated files like private keys. Anyone with them controls the wallet.
+- The tool never prints the secret key to stdout/stderr.
+- `keys/`, base58 outputs, and checkpoints are gitignored by default.
 
-## Quick start
+## Outputs
+
+For every match the generator writes:
+
+1) JSON keypair (Solana CLI format, 64 integers)
+2) Base58 private key string (for Phantom import)
+
+Example:
+
+- `keys/momo.json`
+- `keys/momo.base58`
+
+## Quick start (Node)
 
 ```bash
 npm install
@@ -17,27 +29,41 @@ npm run build
 node dist/cli.js --prefix momo --out ./keys/momo.json
 ```
 
-## Options
+## Options (Node)
 
-- `-p, --prefix <prefix>`: Base58 prefix to match (required).
-- `-o, --out <path>`: Output keypair JSON path (default: `keys/<prefix>.json`).
+- `-p, --prefix <prefix>`: Base58 prefix to match.
+- `-s, --suffix <suffix>`: Base58 suffix to match.
+- `-o, --out <path>`: Output keypair JSON path (default: `keys/<prefix|suffix>.json`).
+- `--out-base58 <path>`: Output base58 private key path (default: `keys/<name>.base58`).
 - `-t, --threads <number>`: Worker threads (default: number of CPU cores).
-- `--case-insensitive`: Match prefix without case sensitivity.
+- `--case-insensitive`: Match prefix/suffix without case sensitivity.
 - `--max-attempts <number>`: Stop after this many attempts (approximate).
 - `--max-seconds <number>`: Stop after this many seconds.
 - `--silent`: Suppress progress output.
 - `--print-address-only`: Print only the matching address on success.
 - `--checkpoint <path>`: Write progress checkpoint JSON file.
 
-## Examples
+## Examples (Node)
 
-Generate a 4-character prefix:
+Prefix match:
 
 ```bash
-node dist/cli.js --prefix momo --out ./keys/momo.json
+node dist/cli.js --prefix momo
 ```
 
-Case-insensitive search:
+Suffix match:
+
+```bash
+node dist/cli.js --suffix sol
+```
+
+Prefix + suffix:
+
+```bash
+node dist/cli.js --prefix mo --suffix sol --out ./keys/mo_sol.json
+```
+
+Case-insensitive:
 
 ```bash
 node dist/cli.js --prefix MoMo --case-insensitive
@@ -49,16 +75,31 @@ Print only the address:
 node dist/cli.js --prefix sol --print-address-only
 ```
 
-Write a checkpoint:
+## Faster option (Rust)
+
+The Rust version is much faster for long prefixes.
+
+Build and run from repo root:
 
 ```bash
-node dist/cli.js --prefix test --checkpoint ./checkpoint.json
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix momo
 ```
+
+Same flags as Node:
+
+```bash
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix mo --suffix sol --threads 8
+```
+
+## Importing into Phantom
+
+1) Open `keys/<name>.base58`.
+2) Copy the base58 string.
+3) Phantom -> Settings -> Manage Accounts -> Add/Connect Wallet -> Import Private Key.
 
 ## Output format
 
-The keypair is written as a JSON array of 64 integers (32-byte secret + 32-byte public).
-This matches the Solana CLI format.
+The JSON keypair is a 64-integer array (32-byte secret + 32-byte public):
 
 ```bash
 solana-keygen pubkey ./keys/momo.json
@@ -66,5 +107,5 @@ solana-keygen pubkey ./keys/momo.json
 
 ## Performance notes
 
-Each extra character increases search time by about 58x on average. Four characters
+Each extra character increases search time by ~58x on average. Four characters
 usually take minutes on a multi-core machine; five can take hours.
