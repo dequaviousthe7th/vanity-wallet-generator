@@ -1,6 +1,7 @@
 node_modules/
 dist/
 keys/
+PPlan/
 checkpoint*.json
 *.checkpoint.json
 coverage/

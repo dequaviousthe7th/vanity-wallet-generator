@@ -1,13 +1,13 @@
 import { Keypair } from "@solana/web3.js";
 import { parentPort, workerData } from "worker_threads";
-import { matchesPrefix } from "./generator";
+import { matchesPrefixSuffix } from "./generator";
 import { WorkerConfig, WorkerFoundMessage, WorkerProgressMessage } from "./types";
 
 if (!parentPort) {
   throw new Error("Worker must be started with a parent port.");
 }
 
-const { prefix, caseSensitive, reportEvery, stopBuffer } =
+const { prefix, suffix, caseSensitive, reportEvery, stopBuffer } =
   workerData as WorkerConfig;
 const stopFlag = new Int32Array(stopBuffer);
 
@@ -23,7 +23,7 @@ while (true) {
   const address = keypair.publicKey.toBase58();
   sinceLastReport += 1;
 
-  if (matchesPrefix(address, prefix, caseSensitive)) {
+  if (matchesPrefixSuffix(address, prefix, suffix, caseSensitive)) {
     Atomics.store(stopFlag, 0, 1);
     const foundMessage: WorkerFoundMessage = {
       type: "found",

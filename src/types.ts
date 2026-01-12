@@ -1,5 +1,6 @@
 export type WorkerConfig = {
-  prefix: string;
+  prefix?: string;
+  suffix?: string;
   caseSensitive: boolean;
   reportEvery: number;
   stopBuffer: SharedArrayBuffer;
