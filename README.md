@@ -1,115 +1,277 @@
 # Vanity Solana Address Generator
 
-Generate Solana ed25519 keypairs whose base58 public address starts with a prefix, ends with a suffix,
-or both. This is for branding/recognizability only and provides no execution advantage.
+A high-performance tool for generating Solana ed25519 keypairs with custom vanity addresses. Generate wallet addresses that start with a specific prefix, end with a suffix, or both.
 
-## Safety notes
+## Features
 
-- Treat generated files like private keys. Anyone with them controls the wallet.
-- The tool never prints the secret key to stdout/stderr.
-- `keys/`, base58 outputs, and checkpoints are gitignored by default.
+- **Prefix & Suffix Matching** - Generate addresses starting with, ending with, or containing specific patterns
+- **Multi-threaded** - Parallel keypair generation utilizing all CPU cores
+- **Dual Implementation** - Rust (recommended) for speed, Node.js for flexibility
+- **Case-insensitive Mode** - Optional case-insensitive pattern matching
+- **Wallet Compatible** - Output formats compatible with Solana CLI and Phantom wallet
+- **Secure by Design** - Secret keys never printed to stdout/stderr
+- **Progress Tracking** - Real-time generation rate and attempt counter
+- **Checkpoint Support** - Resume interrupted searches
 
-## Outputs
+## Requirements
 
-For every match the generator writes:
+### Rust (Recommended)
+- Rust 1.70+ with Cargo
 
-1) JSON keypair (Solana CLI format, 64 integers)
-2) Base58 private key string (for Phantom import)
+### Node.js (Alternative)
+- Node.js 18+
+- npm or yarn
 
-Example:
+## Installation
 
-- `keys/momo.json`
-- `keys/momo.base58`
-
-## Quick start (Node)
+### Rust (Recommended)
 
 ```bash
+git clone https://github.com/dequavious/vanity-wallet-generator.git
+cd vanity-wallet-generator
+
+# Build optimized release binary
+cargo build --release --manifest-path rust/Cargo.toml
+```
+
+### Node.js
+
+```bash
+git clone https://github.com/dequavious/vanity-wallet-generator.git
+cd vanity-wallet-generator
+
 npm install
 npm run build
-node dist/cli.js --prefix momo --out ./keys/momo.json
 ```
 
-## Options (Node)
+## Quick Start
 
-- `-p, --prefix <prefix>`: Base58 prefix to match.
-- `-s, --suffix <suffix>`: Base58 suffix to match.
-- `-o, --out <path>`: Output keypair JSON path (default: `keys/<prefix|suffix>.json`).
-- `--out-base58 <path>`: Output base58 private key path (default: `keys/<name>.base58`).
-- `-t, --threads <number>`: Worker threads (default: number of CPU cores).
-- `--case-insensitive`: Match prefix/suffix without case sensitivity.
-- `--max-attempts <number>`: Stop after this many attempts (approximate).
-- `--max-seconds <number>`: Stop after this many seconds.
-- `--silent`: Suppress progress output.
-- `--print-address-only`: Print only the matching address on success.
-- `--checkpoint <path>`: Write progress checkpoint JSON file.
-
-## Examples (Node)
-
-Prefix match:
+### Using Rust (Recommended)
 
 ```bash
+# Generate address starting with "momo"
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix momo
+
+# Generate address ending with "sol"
+cargo run --release --manifest-path rust/Cargo.toml -- --suffix sol
+
+# Generate address with both prefix and suffix
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix mo --suffix sol
+```
+
+### Using Node.js
+
+```bash
+# Generate address starting with "momo"
 node dist/cli.js --prefix momo
-```
 
-Suffix match:
-
-```bash
+# Generate address ending with "sol"
 node dist/cli.js --suffix sol
+
+# Generate address with both prefix and suffix
+node dist/cli.js --prefix mo --suffix sol
 ```
 
-Prefix + suffix:
+## Command Line Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-p, --prefix <prefix>` | Base58 prefix to match | - |
+| `-s, --suffix <suffix>` | Base58 suffix to match | - |
+| `-o, --out <path>` | Output keypair JSON path | `keys/<name>.json` |
+| `--out-base58 <path>` | Output Base58 private key path | `keys/<name>.base58` |
+| `-t, --threads <n>` | Number of worker threads | CPU core count |
+| `--case-insensitive` | Match without case sensitivity | false |
+| `--max-attempts <n>` | Stop after n attempts | unlimited |
+| `--max-seconds <n>` | Stop after n seconds | unlimited |
+| `--silent` | Suppress progress output | false |
+| `--print-address-only` | Print only the matching address | false |
+| `--checkpoint <path>` | Write progress checkpoint file | - |
+
+## Usage Examples
+
+### Basic Prefix Match
 
 ```bash
+# Rust
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix DEQ
+
+# Node.js
+node dist/cli.js --prefix DEQ
+```
+
+### Suffix Match
+
+```bash
+# Rust
+cargo run --release --manifest-path rust/Cargo.toml -- --suffix pump
+
+# Node.js
+node dist/cli.js --suffix pump
+```
+
+### Combined Prefix + Suffix
+
+```bash
+# Rust
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix mo --suffix sol --out ./keys/mo_sol.json
+
+# Node.js
 node dist/cli.js --prefix mo --suffix sol --out ./keys/mo_sol.json
 ```
 
-Case-insensitive:
+### Case-Insensitive Matching
 
 ```bash
+# Rust
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix MoMo --case-insensitive
+
+# Node.js
 node dist/cli.js --prefix MoMo --case-insensitive
 ```
 
-Print only the address:
+### Custom Thread Count
 
 ```bash
-node dist/cli.js --prefix sol --print-address-only
+# Rust
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix test --threads 8
+
+# Node.js
+node dist/cli.js --prefix test --threads 8
 ```
 
-## Faster option (Rust)
-
-The Rust version is much faster for long prefixes.
-
-Build and run from repo root:
+### Scripting Mode
 
 ```bash
-cargo run --release --manifest-path rust/Cargo.toml -- --prefix momo
+# Output only the address (useful for scripts)
+cargo run --release --manifest-path rust/Cargo.toml -- --prefix sol --print-address-only --silent
 ```
 
-Same flags as Node:
+## Output Files
 
-```bash
-cargo run --release --manifest-path rust/Cargo.toml -- --prefix mo --suffix sol --threads 8
+For each generated keypair, two files are created:
+
+### JSON Keypair (`keys/<name>.json`)
+
+Solana CLI compatible format - 64-byte array (32-byte secret + 32-byte public key):
+
+```json
+[81, 80, 150, 158, ... ]
 ```
 
-## Importing into Phantom
-
-1) Open `keys/<name>.base58`.
-2) Copy the base58 string.
-3) Phantom -> Settings -> Manage Accounts -> Add/Connect Wallet -> Import Private Key.
-
-## Output format
-
-The JSON keypair is a 64-integer array (32-byte secret + 32-byte public):
+Verify with Solana CLI:
 
 ```bash
 solana-keygen pubkey ./keys/momo.json
 ```
 
-## Performance notes
+### Base58 Private Key (`keys/<name>.base58`)
 
-Each extra character increases search time by ~58x on average. Four characters
-usually take minutes on a multi-core machine; five can take hours.
+Single-line Base58-encoded private key for wallet imports:
+
+```
+2dJ12AAYPzWdic4GWz9w4vAe3K1VvJZTCiE7M2Pa26Sq...
+```
+
+## Importing to Phantom Wallet
+
+1. Open the generated `keys/<name>.base58` file
+2. Copy the Base58 string
+3. Open Phantom wallet
+4. Navigate to **Settings** > **Manage Accounts** > **Add/Connect Wallet**
+5. Select **Import Private Key**
+6. Paste the Base58 string
+
+## Performance
+
+The Rust implementation is significantly faster than Node.js and is recommended for longer patterns.
+
+### Expected Search Times
+
+| Pattern Length | Approximate Time* |
+|---------------|-------------------|
+| 1 character | < 1 second |
+| 2 characters | < 1 second |
+| 3 characters | ~4 seconds |
+| 4 characters | ~4 minutes |
+| 5 characters | ~3-4 hours |
+| 6 characters | ~8-10 days |
+
+*Times based on 8-core CPU. Each additional character increases search time by ~58x (Base58 alphabet size).
+
+### Optimization Tips
+
+- Use the Rust implementation for patterns longer than 3 characters
+- Increase thread count with `--threads` for better CPU utilization
+- Use `--case-insensitive` to reduce search time (matches more addresses)
+- Keep prefixes short - 3-4 characters is practical for most use cases
+
+## Valid Characters
+
+Solana addresses use Base58 encoding. Valid characters are:
+
+```
+123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz
+```
+
+**Excluded characters:** `0` (zero), `O` (uppercase o), `I` (uppercase i), `l` (lowercase L)
+
+## Security
+
+- **Secret keys are never logged** to stdout or stderr
+- Output files are created with **restricted permissions** (owner read/write only)
+- The `keys/` directory is gitignored by default
+- Uses cryptographically secure random number generation
+- Atomic file writes prevent partial file corruption
+
+### Security Best Practices
+
+1. **Treat generated files as sensitive** - Anyone with access controls the wallet
+2. **Store keys securely** - Use encrypted storage for production wallets
+3. **Backup your keys** - The generated files are your only copy
+4. **Verify before funding** - Always verify the address before sending funds
+
+## Project Structure
+
+```
+vanity-wallet-generator/
+├── rust/                    # Rust implementation (recommended)
+│   ├── Cargo.toml
+│   └── src/main.rs
+├── src/                     # TypeScript implementation
+│   ├── cli.ts
+│   ├── worker.ts
+│   ├── generator.ts
+│   └── types.ts
+├── dist/                    # Compiled Node.js output
+├── keys/                    # Generated keypairs (gitignored)
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+## Tech Stack
+
+### Rust Implementation
+- **ed25519-dalek** - Ed25519 cryptography
+- **clap** - Command-line argument parsing
+- **bs58** - Base58 encoding
+- **rand** - Cryptographic random number generation
+
+### Node.js Implementation
+- **@solana/web3.js** - Solana keypair generation
+- **commander** - CLI argument parsing
+- **bs58** - Base58 encoding
+- **TypeScript** - Type-safe development
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+## Author
+
+**Dequavious**
 
 ---
 
-**Built by Dequavious**
+**Disclaimer:** This tool generates vanity addresses for branding and recognizability purposes only. Vanity addresses provide no cryptographic or execution advantages. Always follow security best practices when handling cryptocurrency private keys.
