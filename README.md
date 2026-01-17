@@ -112,7 +112,7 @@ Vanity Wallet Generator is a high-performance CLI tool for generating Solana ed2
 
 ```bash
 # Clone the repository
-git clone https://github.com/dequavious/vanity-wallet-generator.git
+git clone https://github.com/dequaviousthe7th/vanity-wallet-generator.git
 cd vanity-wallet-generator
 
 # Build optimized release binary
@@ -123,7 +123,7 @@ cargo build --release --manifest-path rust/Cargo.toml
 
 ```bash
 # Clone the repository
-git clone https://github.com/dequavious/vanity-wallet-generator.git
+git clone https://github.com/dequaviousthe7th/vanity-wallet-generator.git
 cd vanity-wallet-generator
 
 # Install dependencies and build
