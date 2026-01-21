@@ -391,5 +391,5 @@ MIT License — See [LICENSE](LICENSE) for details.
 ---
 
 <p align="center">
-  <b>Built by Dequavious</b>
+  <b>Built by Dequavious ;)</b>
 </p>
