@@ -1,7 +1,6 @@
 {
   "name": "vanity-wallet-generator",
   "version": "1.0.0",
-  "private": true,
   "description": "Generate vanity Solana addresses",
   "license": "MIT",
   "main": "dist/cli.js",

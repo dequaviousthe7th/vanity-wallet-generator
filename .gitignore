@@ -7,3 +7,4 @@ checkpoint*.json
 coverage/
 *.base58
 rust/target/
+READMEpriv.md
