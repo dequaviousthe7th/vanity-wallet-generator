@@ -1,32 +1,26 @@
 <p align="center">
-  <img src="https://img.shields.io/badge/Solana-9945FF?style=for-the-badge&logo=solana&logoColor=white" alt="Solana"/>
-  <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/>
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript"/>
-  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js"/>
-</p>
-
-<h1 align="center">Vanity Wallet Generator</h1>
-
-<p align="center">
-  <b>A high-performance tool for generating Solana keypairs with custom vanity addresses</b>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+    <img alt="Vanity Wallet Generator: Solana addresses that start or end the way you want." src=".github/readme/banner-light.svg" width="100%">
+  </picture>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"/>
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs Welcome"/>
+  <b>Generate Solana keypairs with a custom prefix or suffix, on your own machine.</b>
 </p>
 
-```
-██╗   ██╗ █████╗ ███╗   ██╗██╗████████╗██╗   ██╗
-██║   ██║██╔══██╗████╗  ██║██║╚══██╔══╝╚██╗ ██╔╝
-██║   ██║███████║██╔██╗ ██║██║   ██║    ╚████╔╝
-╚██╗ ██╔╝██╔══██║██║╚██╗██║██║   ██║     ╚██╔╝
- ╚████╔╝ ██║  ██║██║ ╚████║██║   ██║      ██║
-  ╚═══╝  ╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝   ╚═╝      ╚═╝
-        Solana Vanity Address Generator
-```
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
+  <a href="https://soltools.net/vanity"><b>SolTools version</b></a> &nbsp;·&nbsp;
+  <a href="LICENSE"><b>MIT licence</b></a>
+</p>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/divider-dark.svg">
+    <img alt="" src=".github/readme/divider-light.svg" width="100%">
+  </picture>
+</p>
 
 ## Overview
 
@@ -151,4 +145,10 @@ MIT License — See [LICENSE](LICENSE) for details.
 
 <p align="center">
   <b>Built by Dequavious</b>
+</p>
+
+---
+
+<p align="center">
+  <sub>Built by <a href="https://dequavious.dev"><b>Khaled Jamal</b></a>, known online as Dequavious. Founder of <a href="https://usehelm.host">Helm</a>.</sub>
 </p>
