@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
-    <img alt="Vanity Wallet Generator: Solana addresses that start or end the way you want." src=".github/readme/banner-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dequaviousthe7th/vanity-wallet-generator/main/.github/readme/banner-dark.png">
+    <img alt="Vanity Wallet Generator: Solana addresses that start or end the way you want." src="https://raw.githubusercontent.com/dequaviousthe7th/vanity-wallet-generator/main/.github/readme/banner-light.png" width="100%">
   </picture>
 </p>
 
@@ -17,8 +17,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/divider-dark.svg">
-    <img alt="" src=".github/readme/divider-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dequaviousthe7th/vanity-wallet-generator/main/.github/readme/divider-dark.png">
+    <img alt="" src="https://raw.githubusercontent.com/dequaviousthe7th/vanity-wallet-generator/main/.github/readme/divider-light.png" width="100%">
   </picture>
 </p>
 
